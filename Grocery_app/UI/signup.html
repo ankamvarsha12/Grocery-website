@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GSMS Sign Up</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/material-design-iconic-font/2.2.0/css/material-design-iconic-font.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,300,600,700">
+    <link media="all" type="text/css" rel="stylesheet" href="css/bootstrap.min.css">
+    <link media="all" type="text/css" rel="stylesheet" href="css/style.css?v=1.0">
+    <link media="all" type="text/css" rel="stylesheet" href="css/custom.css?v=1.3.3">
+    <style>
+        .signup-card { max-width: 420px; margin: 80px auto; padding: 30px; border: 1px solid #ddd; border-radius: 10px; background: #fff; }
+        .signup-card h2 { margin-bottom: 20px; }
+        .signup-error { color: #c0392b; margin-top: 10px; }
+        .signup-success { color: #27ae60; margin-top: 10px; }
+    </style>
+</head>
+<body class="tooltips">
+<div class="container">
+    <div class="signup-card">
+        <h2 class="text-center">Create Account</h2>
+        <form id="signupForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" class="form-control" id="username" placeholder="Choose a username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" class="form-control" id="password" placeholder="Create a password" required>
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm your password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+            <div id="signupError" class="signup-error"></div>
+            <div id="signupSuccess" class="signup-success"></div>
+        </form>
+        <p class="text-center" style="margin-top: 15px;">
+            Already have an account? <a href="login.html">Login here</a>
+        </p>
+    </div>
+</div>
+<script src="js/packages/jquery.min.js"></script>
+<script src="js/custom/common.js"></script>
+<script src="js/custom/auth.js"></script>
+<script>
+    $(function () {
+        $('#signupForm').on('submit', function (event) {
+            event.preventDefault();
+            var username = $('#username').val().trim();
+            var password = $('#password').val();
+            var confirmPassword = $('#confirmPassword').val();
+
+            $('#signupError').text('');
+            $('#signupSuccess').text('');
+
+            if (!username || !password || !confirmPassword) {
+                $('#signupError').text('Please fill in all fields.');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                $('#signupError').text('Passwords do not match.');
+                return;
+            }
+
+            if (username.length < 3) {
+                $('#signupError').text('Username must be at least 3 characters long.');
+                return;
+            }
+
+            if (password.length < 6) {
+                $('#signupError').text('Password must be at least 6 characters long.');
+                return;
+            }
+
+            $.ajax({
+                url: 'http://127.0.0.1:5000/signup',
+                type: 'POST',
+                data: JSON.stringify({ username: username, password: password }),
+                contentType: 'application/json',
+                success: function (response) {
+                    $('#signupSuccess').text('Account created successfully! Redirecting to login...');
+                    setTimeout(function () {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                },
+                error: function (xhr) {
+                    var message = 'Sign up failed. Please try again.';
+                    if (xhr.responseJSON && xhr.responseJSON.error) {
+                        message = xhr.responseJSON.error;
+                    }
+                    $('#signupError').text(message);
+                }
+            });
+        });
+    });
+</script>
+</body>
+</html>
